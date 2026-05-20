@@ -1,0 +1,1460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TG POLYCET Mock Test Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@300;400;500;600;700&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root {
+  --primary: #1a3a6e;
+  --secondary: #e8a317;
+  --accent: #d63031;
+  --bg: #f0f4ff;
+  --card: #ffffff;
+  --text: #1a2340;
+  --muted: #6b7a99;
+  --success: #00b894;
+  --danger: #e17055;
+  --radius: 16px;
+  --shadow: 0 4px 24px rgba(26,58,110,0.10);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+.hidden{display:none!important}
+
+/* ===== NAV ===== */
+nav{background:var(--primary);color:#fff;padding:0 32px;display:flex;align-items:center;justify-content:space-between;height:64px;position:sticky;top:0;z-index:100;box-shadow:0 2px 12px rgba(0,0,0,.18)}
+.nav-logo{font-family:'Baloo 2',cursive;font-size:1.5rem;font-weight:800;letter-spacing:1px;display:flex;align-items:center;gap:8px}
+.nav-logo span{color:var(--secondary)}
+.nav-actions{display:flex;gap:12px;align-items:center}
+.btn{padding:9px 22px;border-radius:10px;border:none;cursor:pointer;font-family:'Nunito',sans-serif;font-weight:700;font-size:.93rem;transition:.2s}
+.btn-primary{background:var(--secondary);color:#1a2340}
+.btn-primary:hover{background:#f5b82e;transform:translateY(-1px)}
+.btn-outline{background:transparent;border:2px solid rgba(255,255,255,.5);color:#fff}
+.btn-outline:hover{background:rgba(255,255,255,.1)}
+.btn-danger{background:var(--accent);color:#fff}
+.btn-danger:hover{background:#c0392b}
+.btn-success{background:var(--success);color:#fff}
+.btn-success:hover{background:#00a381}
+.btn-sm{padding:6px 14px;font-size:.82rem;border-radius:8px}
+
+/* ===== HERO ===== */
+#hero{background:linear-gradient(135deg,#1a3a6e 60%,#254d9b 100%);color:#fff;padding:56px 32px 48px;text-align:center;position:relative;overflow:hidden}
+#hero::before{content:'';position:absolute;inset:0;background:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E")}
+#hero h1{font-family:'Baloo 2',cursive;font-size:clamp(1.8rem,5vw,3rem);font-weight:800;line-height:1.2;margin-bottom:14px}
+#hero h1 span{color:var(--secondary)}
+#hero p{color:rgba(255,255,255,.78);font-size:1.08rem;max-width:560px;margin:0 auto 28px}
+.hero-badges{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:32px}
+.badge{background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.22);border-radius:20px;padding:6px 16px;font-size:.83rem;color:rgba(255,255,255,.9)}
+
+/* ===== CARDS GRID ===== */
+#tests-section{padding:40px 32px;max-width:1200px;margin:0 auto}
+.section-title{font-family:'Baloo 2',cursive;font-size:1.6rem;font-weight:700;color:var(--primary);margin-bottom:8px}
+.section-sub{color:var(--muted);margin-bottom:28px;font-size:.95rem}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px}
+
+.test-card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;transition:.22s;cursor:pointer;border:2px solid transparent;position:relative}
+.test-card:hover{transform:translateY(-4px);box-shadow:0 10px 36px rgba(26,58,110,.16);border-color:var(--secondary)}
+.card-top{padding:22px 22px 12px;position:relative}
+.card-badge{position:absolute;top:18px;right:18px;background:var(--secondary);color:#1a2340;font-size:.72rem;font-weight:800;border-radius:8px;padding:3px 10px;text-transform:uppercase;letter-spacing:.5px}
+.card-badge.free{background:#e8f5e9;color:#2e7d32}
+.card-badge.new{background:#e3f0ff;color:#1565c0}
+.card-icon{width:48px;height:48px;border-radius:12px;background:linear-gradient(135deg,#1a3a6e,#254d9b);display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:1.4rem}
+.card-title{font-family:'Baloo 2',cursive;font-size:1.1rem;font-weight:700;color:var(--primary);margin-bottom:4px}
+.card-sub{font-size:.82rem;color:var(--muted)}
+.card-meta{display:flex;gap:14px;padding:12px 22px;border-top:1px solid #f0f2fa}
+.meta-item{display:flex;flex-direction:column;align-items:center;flex:1;gap:2px}
+.meta-val{font-weight:700;font-size:.95rem;color:var(--primary)}
+.meta-label{font-size:.7rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+.card-footer{padding:14px 22px;background:#f8f9ff;display:flex;justify-content:space-between;align-items:center}
+.card-status{font-size:.78rem;color:var(--success);font-weight:600}
+.card-status.locked{color:var(--muted)}
+.card-btn{background:var(--primary);color:#fff;border:none;border-radius:8px;padding:8px 20px;font-family:'Nunito',sans-serif;font-weight:700;font-size:.85rem;cursor:pointer;transition:.18s}
+.card-btn:hover{background:#254d9b;transform:translateY(-1px)}
+.card-btn:disabled{background:#c0c8d8;cursor:not-allowed;transform:none}
+
+/* ===== STUDENT INFO MODAL ===== */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:center;justify-content:center;padding:16px;backdrop-filter:blur(3px)}
+.modal{background:#fff;border-radius:20px;padding:36px;max-width:440px;width:100%;box-shadow:0 20px 60px rgba(0,0,0,.22);animation:pop .25s ease}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:scale(1);opacity:1}}
+.modal h2{font-family:'Baloo 2',cursive;font-size:1.4rem;font-weight:700;color:var(--primary);margin-bottom:6px}
+.modal p{color:var(--muted);font-size:.9rem;margin-bottom:22px}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-weight:600;font-size:.85rem;color:var(--text);margin-bottom:6px}
+.form-group input,.form-group select,.form-group textarea{width:100%;padding:11px 14px;border:2px solid #e2e8f5;border-radius:10px;font-family:'Nunito',sans-serif;font-size:.93rem;outline:none;transition:.18s;color:var(--text)}
+.form-group input:focus,.form-group select:focus,.form-group textarea:focus{border-color:var(--primary)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.modal-actions{display:flex;gap:12px;margin-top:20px}
+.modal-actions .btn{flex:1;padding:12px}
+
+/* ===== TEST INTERFACE ===== */
+#test-interface{min-height:100vh;background:var(--bg);display:flex;flex-direction:column}
+.test-header{background:var(--primary);color:#fff;padding:14px 24px;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.test-title{font-family:'Baloo 2',cursive;font-size:1.15rem;font-weight:700}
+.timer{background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);border-radius:10px;padding:7px 18px;font-size:1rem;font-weight:700;font-family:monospace;letter-spacing:1px}
+.timer.urgent{background:rgba(214,48,49,.3);border-color:var(--accent);animation:pulse 1s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.7}}
+
+.test-body{display:flex;flex:1;gap:0}
+.question-panel{flex:1;padding:28px 32px;max-width:800px}
+.q-progress{color:var(--muted);font-size:.85rem;margin-bottom:6px}
+.q-number{font-family:'Baloo 2',cursive;font-size:1.05rem;font-weight:700;color:var(--primary);margin-bottom:14px}
+.q-text{font-size:1.05rem;line-height:1.7;color:var(--text);margin-bottom:22px;padding:18px;background:#fff;border-radius:12px;box-shadow:0 2px 8px rgba(26,58,110,.07)}
+.q-image{max-width:100%;border-radius:10px;margin-bottom:16px;display:block}
+.options-list{display:flex;flex-direction:column;gap:12px;margin-bottom:28px}
+.option{display:flex;align-items:center;gap:14px;padding:13px 18px;border:2px solid #e2e8f5;border-radius:12px;cursor:pointer;transition:.18s;background:#fff;font-size:.97rem}
+.option:hover{border-color:var(--primary);background:#f0f4ff}
+.option.selected{border-color:var(--primary);background:#e8eeff}
+.option.correct{border-color:var(--success);background:#e8faf5;color:#00664a}
+.option.wrong{border-color:var(--danger);background:#fff0ec;color:#c0392b}
+.opt-label{width:30px;height:30px;border-radius:50%;border:2px solid #c8d0e8;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.82rem;flex-shrink:0;transition:.18s}
+.option.selected .opt-label{border-color:var(--primary);background:var(--primary);color:#fff}
+.option.correct .opt-label{border-color:var(--success);background:var(--success);color:#fff}
+.option.wrong .opt-label{border-color:var(--danger);background:var(--danger);color:#fff}
+.q-nav{display:flex;gap:12px;align-items:center}
+
+/* Sidebar palette */
+.palette-panel{width:260px;background:#fff;border-left:1px solid #e2e8f5;padding:20px;overflow-y:auto;display:flex;flex-direction:column;gap:16px}
+.palette-title{font-family:'Baloo 2',cursive;font-weight:700;color:var(--primary);font-size:1rem;margin-bottom:4px}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.legend-item{display:flex;align-items:center;gap:5px;font-size:.73rem;color:var(--muted)}
+.leg-dot{width:14px;height:14px;border-radius:4px}
+.palette-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+.p-btn{aspect-ratio:1;border-radius:7px;border:2px solid #e2e8f5;background:#f8f9ff;font-size:.78rem;font-weight:700;cursor:pointer;transition:.14s;display:flex;align-items:center;justify-content:center;color:var(--text)}
+.p-btn:hover{border-color:var(--primary)}
+.p-btn.answered{background:var(--success);border-color:var(--success);color:#fff}
+.p-btn.current{background:var(--primary);border-color:var(--primary);color:#fff}
+.p-btn.marked{background:var(--secondary);border-color:var(--secondary);color:#1a2340}
+.p-btn.skipped{background:#f0e6ff;border-color:#9b59b6;color:#9b59b6}
+.palette-actions{margin-top:auto;display:flex;flex-direction:column;gap:8px}
+
+/* ===== RESULTS ===== */
+#results-page{padding:32px;max-width:900px;margin:0 auto}
+.result-header{background:linear-gradient(135deg,var(--primary),#254d9b);color:#fff;border-radius:20px;padding:32px;text-align:center;margin-bottom:28px;position:relative;overflow:hidden}
+.result-header h2{font-family:'Baloo 2',cursive;font-size:1.8rem;font-weight:800;margin-bottom:8px}
+.score-circle{width:120px;height:120px;border-radius:50%;border:6px solid rgba(255,255,255,.3);display:flex;flex-direction:column;align-items:center;justify-content:center;margin:16px auto;background:rgba(255,255,255,.12)}
+.score-pct{font-size:2rem;font-weight:800;line-height:1}
+.score-label{font-size:.75rem;color:rgba(255,255,255,.7)}
+.result-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:28px}
+.stat-card{background:#fff;border-radius:14px;padding:18px;text-align:center;box-shadow:var(--shadow)}
+.stat-val{font-size:1.6rem;font-weight:800;font-family:'Baloo 2',cursive}
+.stat-lbl{font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px}
+
+/* Review section */
+.review-controls{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:18px}
+.filter-btn{padding:7px 16px;border-radius:8px;border:2px solid #e2e8f5;background:#fff;font-family:'Nunito',sans-serif;font-weight:600;font-size:.83rem;cursor:pointer;transition:.16s;color:var(--text)}
+.filter-btn.active,.filter-btn:hover{border-color:var(--primary);background:#e8eeff;color:var(--primary)}
+.review-list{display:flex;flex-direction:column;gap:16px}
+.review-item{background:#fff;border-radius:14px;padding:20px;box-shadow:var(--shadow);border-left:4px solid #e2e8f5}
+.review-item.correct{border-left-color:var(--success)}
+.review-item.wrong{border-left-color:var(--danger)}
+.review-item.skipped{border-left-color:var(--muted)}
+.review-qnum{font-size:.8rem;font-weight:700;color:var(--muted);margin-bottom:6px}
+.review-qtext{font-size:.97rem;margin-bottom:12px;line-height:1.6}
+.review-answers{display:flex;gap:16px;flex-wrap:wrap}
+.ans-box{padding:6px 14px;border-radius:8px;font-size:.83rem;font-weight:600}
+.ans-box.correct{background:#e8faf5;color:#00664a;border:1px solid #b2dfdb}
+.ans-box.wrong{background:#fff0ec;color:#c0392b;border:1px solid #ffccbc}
+.ans-box.neutral{background:#f8f9ff;color:var(--muted);border:1px solid #e2e8f5}
+
+/* ===== ADMIN ===== */
+#admin-page{padding:32px;max-width:1100px;margin:0 auto}
+.admin-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px;flex-wrap:wrap;gap:12px}
+.admin-header h2{font-family:'Baloo 2',cursive;font-size:1.8rem;font-weight:800;color:var(--primary)}
+.admin-tabs{display:flex;gap:4px;background:#e8eeff;border-radius:12px;padding:4px;margin-bottom:28px;flex-wrap:wrap}
+.admin-tab{padding:9px 20px;border-radius:9px;border:none;background:transparent;font-family:'Nunito',sans-serif;font-weight:600;font-size:.88rem;cursor:pointer;color:var(--muted);transition:.16s}
+.admin-tab.active{background:#fff;color:var(--primary);box-shadow:0 1px 6px rgba(0,0,0,.1)}
+.admin-panel{background:#fff;border-radius:16px;padding:24px;box-shadow:var(--shadow);margin-bottom:20px}
+.admin-panel h3{font-family:'Baloo 2',cursive;font-weight:700;color:var(--primary);margin-bottom:18px;font-size:1.15rem}
+.tests-admin-list{display:flex;flex-direction:column;gap:12px}
+.test-admin-item{display:flex;align-items:center;gap:14px;padding:14px 18px;border:2px solid #e2e8f5;border-radius:12px;cursor:pointer;transition:.16s;background:#f8f9ff}
+.test-admin-item:hover{border-color:var(--primary);background:#e8eeff}
+.test-admin-item.selected{border-color:var(--primary);background:#e8eeff}
+.tai-info{flex:1}
+.tai-title{font-weight:700;color:var(--primary)}
+.tai-meta{font-size:.78rem;color:var(--muted)}
+.tai-actions{display:flex;gap:8px}
+.upload-area{border:2px dashed #c0c8e8;border-radius:14px;padding:32px;text-align:center;cursor:pointer;transition:.2s;background:#f8f9ff}
+.upload-area:hover{border-color:var(--primary);background:#e8eeff}
+.upload-area svg{margin:0 auto 12px}
+.upload-area p{color:var(--muted);font-size:.9rem}
+.upload-area strong{color:var(--primary)}
+.qa-builder{display:flex;flex-direction:column;gap:14px}
+.qa-row{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:14px;border:2px solid #e2e8f5;border-radius:12px;background:#f8f9ff}
+.qa-row input,.qa-row textarea{width:100%;padding:8px 12px;border:1px solid #e2e8f5;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.88rem;resize:none}
+.q-options-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.answer-select{padding:7px 12px;border:1px solid #e2e8f5;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.85rem;width:100%;margin-top:8px}
+.json-editor{width:100%;min-height:200px;padding:14px;border:2px solid #e2e8f5;border-radius:12px;font-family:'Courier New',monospace;font-size:.83rem;color:var(--text);background:#f8f9ff;resize:vertical}
+.toast{position:fixed;bottom:24px;right:24px;background:#1a3a6e;color:#fff;padding:12px 22px;border-radius:12px;font-weight:600;font-size:.88rem;z-index:9999;animation:slideIn .3s ease;box-shadow:0 4px 20px rgba(0,0,0,.2)}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--accent)}
+@keyframes slideIn{from{transform:translateY(20px);opacity:0}to{transform:translateY(0);opacity:1}}
+
+/* Password screen */
+#pwd-screen{position:fixed;inset:0;background:linear-gradient(135deg,#1a3a6e,#254d9b);display:flex;align-items:center;justify-content:center;z-index:500}
+.pwd-box{background:#fff;border-radius:20px;padding:40px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.3)}
+.pwd-icon{font-size:3rem;margin-bottom:12px}
+.pwd-box h2{font-family:'Baloo 2',cursive;font-size:1.5rem;font-weight:800;color:var(--primary);margin-bottom:6px}
+.pwd-box p{color:var(--muted);font-size:.88rem;margin-bottom:20px}
+.pwd-input{width:100%;padding:13px 16px;border:2px solid #e2e8f5;border-radius:12px;font-family:'Nunito',sans-serif;font-size:1.1rem;text-align:center;letter-spacing:3px;outline:none;transition:.2s}
+.pwd-input:focus{border-color:var(--primary)}
+.pwd-error{color:var(--accent);font-size:.83rem;margin-top:8px;display:none}
+
+/* Responsive */
+@media(max-width:700px){
+  .test-body{flex-direction:column}
+  .palette-panel{width:100%;border-left:none;border-top:1px solid #e2e8f5}
+  nav{padding:0 16px}
+  #tests-section,.question-panel,#results-page,#admin-page{padding:20px 14px}
+  .result-stats{grid-template-columns:1fr 1fr}
+  .form-row{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ===== NAV ===== -->
+<nav>
+  <div class="nav-logo">📘 TG <span>POLYCET</span></div>
+  <div class="nav-actions">
+    <button class="btn btn-outline btn-sm" onclick="showPage('home')">Home</button>
+    <button class="btn btn-primary btn-sm" onclick="showAdminLogin()">⚙️ Admin</button>
+  </div>
+</nav>
+
+<!-- ===== HOME PAGE ===== -->
+<div id="home-page">
+  <div id="hero">
+    <h1>TG POLYCET <span>Mock Test</span> Portal</h1>
+    <p>Prepare for Telangana State Board of Technical Education & Training polytechnic entrance exam with our comprehensive mock tests.</p>
+    <div class="hero-badges">
+      <span class="badge">📐 Mathematics</span>
+      <span class="badge">🔬 Physics</span>
+      <span class="badge">⚗️ Chemistry</span>
+      <span class="badge">⏱️ Timed Tests</span>
+      <span class="badge">📊 Instant Review</span>
+    </div>
+    <button class="btn btn-primary" style="font-size:1rem;padding:13px 36px" onclick="document.getElementById('tests-section').scrollIntoView({behavior:'smooth'})">Start Practicing →</button>
+  </div>
+
+  <div id="tests-section">
+    <div class="section-title">📝 Available Mock Tests</div>
+    <div class="section-sub">Click on any test card to begin. All answers reviewed instantly after submission.</div>
+    <div class="cards-grid" id="cards-grid"></div>
+  </div>
+</div>
+
+<!-- ===== STUDENT INFO MODAL ===== -->
+<div class="overlay hidden" id="student-modal">
+  <div class="modal">
+    <h2>👤 Student Information</h2>
+    <p>Please fill in your details before starting the test.</p>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Full Name *</label>
+        <input type="text" id="stu-name" placeholder="Your full name"/>
+      </div>
+      <div class="form-group">
+        <label>Email ID *</label>
+        <input type="email" id="stu-email" placeholder="you@example.com"/>
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label>Hall Ticket No.</label>
+        <input type="text" id="stu-htno" placeholder="HT1234567"/>
+      </div>
+      <div class="form-group">
+        <label>District</label>
+        <select id="stu-district">
+          <option value="">Select District</option>
+          <option>Hyderabad</option><option>Rangareddy</option><option>Medchal</option>
+          <option>Warangal</option><option>Karimnagar</option><option>Nizamabad</option>
+          <option>Khammam</option><option>Nalgonda</option><option>Mahabubnagar</option>
+          <option>Adilabad</option><option>Other</option>
+        </select>
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" style="color:#666;border-color:#ddd" onclick="closeModal('student-modal')">Cancel</button>
+      <button class="btn btn-primary" onclick="startTest()">Start Test →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TEST INTERFACE ===== -->
+<div id="test-interface" class="hidden">
+  <div class="test-header">
+    <div>
+      <div class="test-title" id="active-test-title">Mock Test</div>
+      <div style="font-size:.8rem;opacity:.7" id="active-student-name"></div>
+    </div>
+    <div class="timer" id="timer-display">120:00</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-sm btn-outline" onclick="toggleMark()">🔖 Mark</button>
+      <button class="btn btn-sm btn-danger" onclick="confirmSubmit()">Submit Test</button>
+    </div>
+  </div>
+  <div class="test-body">
+    <div class="question-panel">
+      <div class="q-progress" id="q-progress">Question 1 of 60</div>
+      <div class="q-number" id="q-number">Q1.</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="options-list" id="options-list"></div>
+      <div class="q-nav">
+        <button class="btn btn-outline" style="color:var(--primary);border-color:var(--primary)" onclick="prevQ()">← Previous</button>
+        <button class="btn btn-primary" onclick="nextQ()">Next →</button>
+        <button class="btn btn-success btn-sm" onclick="clearAnswer()" style="margin-left:auto">Clear</button>
+      </div>
+    </div>
+    <div class="palette-panel">
+      <div>
+        <div class="palette-title">Question Navigator</div>
+        <div class="legend">
+          <div class="legend-item"><div class="leg-dot" style="background:var(--success)"></div>Answered</div>
+          <div class="legend-item"><div class="leg-dot" style="background:var(--primary)"></div>Current</div>
+          <div class="legend-item"><div class="leg-dot" style="background:var(--secondary)"></div>Marked</div>
+          <div class="legend-item"><div class="leg-dot" style="background:#e2e8f5"></div>Not visited</div>
+        </div>
+        <div class="palette-grid" id="palette-grid"></div>
+      </div>
+      <div class="palette-actions">
+        <div style="font-size:.8rem;color:var(--muted);text-align:center" id="palette-summary"></div>
+        <button class="btn btn-danger" onclick="confirmSubmit()" style="width:100%">Submit Test</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== RESULTS PAGE ===== -->
+<div id="results-page" class="hidden">
+  <div class="result-header">
+    <div style="font-size:.9rem;opacity:.8;margin-bottom:4px" id="result-student-info"></div>
+    <h2 id="result-test-title">Test Results</h2>
+    <div class="score-circle">
+      <div class="score-pct" id="result-percent">0%</div>
+      <div class="score-label">SCORE</div>
+    </div>
+    <div style="font-size:.95rem;opacity:.85" id="result-marks"></div>
+  </div>
+  <div class="result-stats">
+    <div class="stat-card"><div class="stat-val" id="r-correct" style="color:var(--success)">0</div><div class="stat-lbl">✅ Correct</div></div>
+    <div class="stat-card"><div class="stat-val" id="r-wrong" style="color:var(--danger)">0</div><div class="stat-lbl">❌ Wrong</div></div>
+    <div class="stat-card"><div class="stat-val" id="r-skipped" style="color:var(--muted)">0</div><div class="stat-lbl">⏭️ Skipped</div></div>
+    <div class="stat-card"><div class="stat-val" id="r-accuracy" style="color:var(--primary)">0%</div><div class="stat-lbl">🎯 Accuracy</div></div>
+  </div>
+  <div style="display:flex;gap:12px;margin-bottom:20px;flex-wrap:wrap">
+    <button class="btn btn-primary" onclick="showPage('home')">← Back to Tests</button>
+    <button class="btn btn-outline" style="color:var(--primary);border-color:var(--primary)" onclick="window.print()">🖨️ Print Report</button>
+  </div>
+  <div style="font-family:'Baloo 2',cursive;font-size:1.2rem;font-weight:700;color:var(--primary);margin-bottom:12px">📋 Question Review</div>
+  <div class="review-controls">
+    <button class="filter-btn active" onclick="filterReview('all',this)">All</button>
+    <button class="filter-btn" onclick="filterReview('correct',this)">✅ Correct</button>
+    <button class="filter-btn" onclick="filterReview('wrong',this)">❌ Wrong</button>
+    <button class="filter-btn" onclick="filterReview('skipped',this)">⏭️ Skipped</button>
+  </div>
+  <div class="review-list" id="review-list"></div>
+</div>
+
+<!-- ===== ADMIN PASSWORD SCREEN ===== -->
+<div id="pwd-screen" class="hidden">
+  <div class="pwd-box">
+    <div class="pwd-icon">🔐</div>
+    <h2>Admin Access</h2>
+    <p>Enter the administrator password to access the control panel.</p>
+    <input type="password" class="pwd-input" id="pwd-input" placeholder="••••••••" onkeydown="if(event.key==='Enter')checkPassword()"/>
+    <div class="pwd-error" id="pwd-error">Incorrect password. Please try again.</div>
+    <button class="btn btn-primary" style="width:100%;margin-top:16px;padding:13px" onclick="checkPassword()">Unlock Panel</button>
+    <button class="btn" style="width:100%;margin-top:8px;padding:10px;background:#f8f9ff;color:var(--muted)" onclick="hideAdminLogin()">Cancel</button>
+  </div>
+</div>
+
+<!-- ===== ADMIN PANEL ===== -->
+<div id="admin-page" class="hidden">
+  <div class="admin-header">
+    <h2>⚙️ Admin Control Panel</h2>
+    <button class="btn btn-danger btn-sm" onclick="logoutAdmin()">🔓 Logout</button>
+  </div>
+  <div class="admin-tabs">
+    <button class="admin-tab active" onclick="switchAdminTab('manage',this)">📋 Manage Tests</button>
+    <button class="admin-tab" onclick="switchAdminTab('upload',this)">📤 Upload Questions</button>
+    <button class="admin-tab" onclick="switchAdminTab('manual',this)">✏️ Manual Entry</button>
+    <button class="admin-tab" onclick="switchAdminTab('json',this)">{ } JSON Import</button>
+    <button class="admin-tab" onclick="switchAdminTab('pdf',this)">📄 PDF Import</button>
+    <button class="admin-tab" onclick="switchAdminTab('settings',this)">⚙️ Test Settings</button>
+    <button class="admin-tab" onclick="switchAdminTab('submissions',this)">📊 Submissions</button>
+  </div>
+
+  <!-- MANAGE TESTS -->
+  <div id="atab-manage" class="admin-tab-content">
+    <div class="admin-panel">
+      <h3>📋 Available Mock Tests</h3>
+      <div class="tests-admin-list" id="admin-tests-list"></div>
+    </div>
+    <div class="admin-panel">
+      <h3>➕ Create New Test</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Test Title *</label><input type="text" id="new-test-title" placeholder="e.g. POLYCET Mock Test 1"/></div>
+        <div class="form-group"><label>Subject</label><input type="text" id="new-test-subject" placeholder="e.g. Mathematics, Physics, Chemistry"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Duration (minutes)</label><input type="number" id="new-test-duration" value="120" min="5" max="300"/></div>
+        <div class="form-group"><label>Marks per Question</label><input type="number" id="new-test-marks" value="1" min="1" max="4"/></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Negative Marking</label><input type="number" id="new-test-negative" value="0" min="0" max="2" step="0.25"/></div>
+        <div class="form-group"><label>Badge Label</label><input type="text" id="new-test-badge" placeholder="e.g. Free, New, Pro"/></div>
+      </div>
+      <button class="btn btn-primary" onclick="createTest()">Create Test</button>
+    </div>
+  </div>
+
+  <!-- UPLOAD (file based) -->
+  <div id="atab-upload" class="admin-tab-content hidden">
+    <div class="admin-panel">
+      <h3>📤 Upload Questions File</h3>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:16px">Upload a JSON file containing questions. Select the target test first.</p>
+      <div class="form-group"><label>Select Target Test</label><select id="upload-test-select" style="width:100%;padding:11px 14px;border:2px solid #e2e8f5;border-radius:10px;font-family:'Nunito',sans-serif"></select></div>
+      <div class="upload-area" onclick="document.getElementById('json-file-input').click()" ondragover="event.preventDefault();this.style.borderColor='var(--primary)'" ondrop="handleFileDrop(event,'json')">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#1a3a6e" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
+        <p><strong>Click or drag & drop</strong> a JSON file here</p>
+        <p style="font-size:.78rem;margin-top:4px">Accepted format: .json</p>
+      </div>
+      <input type="file" id="json-file-input" accept=".json" class="hidden" onchange="handleJSONFileUpload(this)"/>
+      <div id="upload-preview" class="hidden" style="margin-top:16px;padding:14px;background:#f8f9ff;border-radius:12px;border:2px solid #e2e8f5">
+        <div style="font-weight:700;color:var(--success);margin-bottom:6px">✅ File Loaded</div>
+        <div id="upload-preview-text" style="font-size:.85rem;color:var(--muted)"></div>
+        <button class="btn btn-success btn-sm" style="margin-top:10px" onclick="applyJSONUpload()">Apply to Selected Test</button>
+      </div>
+    </div>
+    <div class="admin-panel">
+      <h3>📄 JSON Format Reference</h3>
+      <pre style="background:#f8f9ff;border-radius:10px;padding:16px;font-size:.78rem;overflow-x:auto;border:1px solid #e2e8f5">[
+  {
+    "q": "What is the value of sin(30°)?",
+    "opts": ["0", "0.5", "1", "√3/2"],
+    "ans": 1,
+    "subject": "Mathematics"
+  },
+  {
+    "q": "SI unit of force?",
+    "opts": ["Joule", "Newton", "Pascal", "Watt"],
+    "ans": 1,
+    "subject": "Physics"
+  }
+]
+<span style="color:var(--muted)">/* "ans" is 0-indexed option number */</span></pre>
+    </div>
+  </div>
+
+  <!-- MANUAL ENTRY -->
+  <div id="atab-manual" class="admin-tab-content hidden">
+    <div class="admin-panel">
+      <h3>✏️ Manual Question Entry</h3>
+      <div class="form-group"><label>Target Test</label><select id="manual-test-select" style="width:100%;padding:11px 14px;border:2px solid #e2e8f5;border-radius:10px;font-family:'Nunito',sans-serif"></select></div>
+      <div id="manual-qa-list" class="qa-builder" style="margin:16px 0"></div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline" style="color:var(--primary);border-color:var(--primary)" onclick="addManualQ()">+ Add Question</button>
+        <button class="btn btn-success" onclick="saveManualQuestions()">💾 Save All Questions</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- JSON TEXT IMPORT -->
+  <div id="atab-json" class="admin-tab-content hidden">
+    <div class="admin-panel">
+      <h3>{ } JSON Text Import</h3>
+      <div class="form-group"><label>Target Test</label><select id="json-text-select" style="width:100%;padding:11px 14px;border:2px solid #e2e8f5;border-radius:10px;font-family:'Nunito',sans-serif"></select></div>
+      <div class="form-group">
+        <label>Paste JSON Data</label>
+        <textarea class="json-editor" id="json-text-input" placeholder='[{"q":"Question text?","opts":["A","B","C","D"],"ans":0,"subject":"Mathematics"}]'></textarea>
+      </div>
+      <div style="display:flex;gap:10px">
+        <button class="btn btn-outline" style="color:var(--primary);border-color:var(--primary)" onclick="validateJSON()">🔍 Validate</button>
+        <button class="btn btn-success" onclick="importJSONText()">✅ Import Questions</button>
+      </div>
+      <div id="json-validation-result" style="margin-top:12px;font-size:.85rem"></div>
+    </div>
+  </div>
+
+  <!-- PDF IMPORT -->
+  <div id="atab-pdf" class="admin-tab-content hidden">
+    <div class="admin-panel">
+      <h3>📄 PDF Question Import</h3>
+      <p style="color:var(--muted);font-size:.88rem;margin-bottom:16px">Upload a PDF of questions. The system will extract text and parse MCQ format automatically.</p>
+      <div class="form-group"><label>Target Test</label><select id="pdf-test-select" style="width:100%;padding:11px 14px;border:2px solid #e2e8f5;border-radius:10px;font-family:'Nunito',sans-serif"></select></div>
+      <div class="upload-area" onclick="document.getElementById('pdf-file-input').click()" ondragover="event.preventDefault();this.style.borderColor='var(--primary)'" ondrop="handleFileDrop(event,'pdf')">
+        <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="#e74c3c" stroke-width="1.5"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14,2 14,8 20,8"/><path d="M9 13h6M9 17h6M9 9h1"/></svg>
+        <p><strong>Click or drag & drop</strong> a PDF file here</p>
+        <p style="font-size:.78rem;margin-top:4px">Accepted format: .pdf | Questions must be in MCQ format</p>
+      </div>
+      <input type="file" id="pdf-file-input" accept=".pdf" class="hidden" onchange="handlePDFUpload(this)"/>
+      <div id="pdf-status" style="margin-top:14px"></div>
+      <div id="pdf-preview" class="hidden" style="margin-top:16px">
+        <h4 style="margin-bottom:10px;color:var(--primary)">Parsed Questions Preview</h4>
+        <div id="pdf-preview-list" style="max-height:320px;overflow-y:auto;display:flex;flex-direction:column;gap:10px"></div>
+        <button class="btn btn-success" style="margin-top:14px" onclick="applyPDFQuestions()">✅ Apply to Test</button>
+      </div>
+    </div>
+    <div class="admin-panel">
+      <h3>📋 PDF Format Guidelines</h3>
+      <div style="font-size:.87rem;color:var(--muted);line-height:1.8">
+        <p>For best results, ensure your PDF has this structure:</p>
+        <pre style="background:#f8f9ff;padding:12px;border-radius:8px;margin-top:8px;font-size:.78rem;border:1px solid #e2e8f5">1. What is the SI unit of force?
+(A) Joule
+(B) Newton
+(C) Pascal
+(D) Watt
+Answer: B
+
+2. The value of sin(30°) is:
+(A) 0
+(B) 0.5
+(C) 1
+(D) √3/2
+Answer: B</pre>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS -->
+  <div id="atab-settings" class="admin-tab-content hidden">
+    <div class="admin-panel">
+      <h3>⚙️ Edit Test Settings</h3>
+      <div class="form-group"><label>Select Test</label><select id="settings-test-select" style="width:100%;padding:11px 14px;border:2px solid #e2e8f5;border-radius:10px;font-family:'Nunito',sans-serif" onchange="loadTestSettings()"></select></div>
+      <div id="settings-form" class="hidden">
+        <div class="form-row">
+          <div class="form-group"><label>Test Title</label><input type="text" id="st-title"/></div>
+          <div class="form-group"><label>Subject</label><input type="text" id="st-subject"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Duration (min)</label><input type="number" id="st-duration"/></div>
+          <div class="form-group"><label>Marks per Q</label><input type="number" id="st-marks"/></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Negative Marking</label><input type="number" id="st-negative" step="0.25"/></div>
+          <div class="form-group"><label>Badge Label</label><input type="text" id="st-badge"/></div>
+        </div>
+        <div class="form-group"><label>Test Status</label>
+          <select id="st-status" style="width:100%;padding:11px 14px;border:2px solid #e2e8f5;border-radius:10px;font-family:'Nunito',sans-serif">
+            <option value="active">Active (Available to students)</option>
+            <option value="locked">Locked (Hidden from students)</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:8px">
+          <button class="btn btn-success" onclick="saveTestSettings()">💾 Save Settings</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteTest()">🗑️ Delete Test</button>
+        </div>
+      </div>
+    </div>
+    <div class="admin-panel">
+      <h3>🔐 Change Admin Password</h3>
+      <div class="form-row">
+        <div class="form-group"><label>Current Password</label><input type="password" id="pwd-current" placeholder="Current password"/></div>
+        <div class="form-group"><label>New Password</label><input type="password" id="pwd-new" placeholder="New password"/></div>
+      </div>
+      <button class="btn btn-primary" onclick="changePassword()">Update Password</button>
+    </div>
+  </div>
+</div>
+
+  <!-- SUBMISSIONS -->
+  <div id="atab-submissions" class="admin-tab-content hidden">
+    <div class="admin-panel">
+      <h3>📊 Student Registrations</h3>
+      <p style="color:var(--muted);font-size:.85rem;margin-bottom:14px">Students who started a mock test (name + email saved to database).</p>
+      <button class="btn btn-primary btn-sm" onclick="loadSubmissions()" style="margin-bottom:16px">🔄 Refresh Data</button>
+      <div id="registrations-table-wrap" style="overflow-x:auto">
+        <table id="registrations-table" style="width:100%;border-collapse:collapse;font-size:.85rem">
+          <thead>
+            <tr style="background:#f0f4ff">
+              <th style="padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f5;color:var(--primary)">#</th>
+              <th style="padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f5;color:var(--primary)">Name</th>
+              <th style="padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f5;color:var(--primary)">Email</th>
+              <th style="padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f5;color:var(--primary)">Test</th>
+              <th style="padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f5;color:var(--primary)">Date</th>
+            </tr>
+          </thead>
+          <tbody id="registrations-tbody">
+            <tr><td colspan="5" style="padding:20px;text-align:center;color:var(--muted)">Click "Refresh Data" to load.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    <div class="admin-panel">
+      <h3>🏆 Test Results</h3>
+      <p style="color:var(--muted);font-size:.85rem;margin-bottom:14px">Scores submitted by students after completing tests.</p>
+      <div id="results-table-wrap" style="overflow-x:auto">
+        <table id="results-table" style="width:100%;border-collapse:collapse;font-size:.85rem">
+          <thead>
+            <tr style="background:#f0f4ff">
+              <th style="padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f5;color:var(--primary)">#</th>
+              <th style="padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f5;color:var(--primary)">Name</th>
+              <th style="padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f5;color:var(--primary)">Email</th>
+              <th style="padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f5;color:var(--primary)">Test</th>
+              <th style="padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f5;color:var(--primary)">Score</th>
+              <th style="padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f5;color:var(--primary)">%</th>
+              <th style="padding:10px 14px;text-align:left;border-bottom:2px solid #e2e8f5;color:var(--primary)">Date</th>
+            </tr>
+          </thead>
+          <tbody id="results-tbody">
+            <tr><td colspan="7" style="padding:20px;text-align:center;color:var(--muted)">Click "Refresh Data" above to load.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Submit Confirm Modal -->
+<div class="overlay hidden" id="submit-modal">
+  <div class="modal" style="text-align:center">
+    <div style="font-size:2.5rem;margin-bottom:12px">⚠️</div>
+    <h2>Submit Test?</h2>
+    <p id="submit-modal-text" style="margin:12px 0 20px">Are you sure you want to submit? This cannot be undone.</p>
+    <div class="modal-actions">
+      <button class="btn btn-outline" style="color:#666;border-color:#ddd" onclick="closeModal('submit-modal')">Cancel</button>
+      <button class="btn btn-danger" onclick="submitTest()">Submit Now</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+//  SUPABASE SETUP
+//  Run these SQL statements in your Supabase SQL editor first:
+//
+//  CREATE TABLE student_registrations (
+//    id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+//    created_at timestamptz DEFAULT now(),
+//    name text NOT NULL,
+//    email text NOT NULL,
+//    test_id text,
+//    test_title text
+//  );
+//
+//  CREATE TABLE test_results (
+//    id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+//    created_at timestamptz DEFAULT now(),
+//    name text NOT NULL,
+//    email text NOT NULL,
+//    test_id text,
+//    test_title text,
+//    score text,
+//    correct int,
+//    wrong int,
+//    skipped int,
+//    percentage int
+//  );
+//
+//  CREATE TABLE mock_tests (
+//    id uuid DEFAULT gen_random_uuid() PRIMARY KEY,
+//    test_id text UNIQUE NOT NULL,
+//    created_at timestamptz DEFAULT now(),
+//    updated_at timestamptz DEFAULT now(),
+//    title text, subject text, duration int,
+//    marks_per_q float, negative float,
+//    badge text, status text, icon text,
+//    questions jsonb DEFAULT '[]'
+//  );
+// ============================================================
+const SUPABASE_URL = 'https://ttuekmjtibjrkuawajis.supabase.co';
+const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR0dWVrbWp0aWJqcmt1YXdhamlzIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzkyNjUxMTAsImV4cCI6MjA5NDg0MTExMH0.uS0mHdOeoN3SpDCSnI00kSIAh-sqR3M4JFlS7I0cBeo';
+const _supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+// ============================================================
+//  SUPABASE HELPERS
+// ============================================================
+async function saveStudentToSupabase(name, email, testId, testTitle) {
+  try {
+    const { error } = await _supabase.from('student_registrations').insert({ name, email, test_id: testId, test_title: testTitle });
+    if (error) console.warn('Supabase registration save failed:', error.message);
+  } catch(e) { console.warn('Supabase error:', e); }
+}
+
+async function saveResultToSupabase(name, email, testId, testTitle, score, correct, wrong, skipped, percentage) {
+  try {
+    const { error } = await _supabase.from('test_results').insert({
+      name, email, test_id: testId, test_title: testTitle,
+      score, correct, wrong, skipped, percentage
+    });
+    if (error) console.warn('Supabase result save failed:', error.message);
+  } catch(e) { console.warn('Supabase error:', e); }
+}
+
+async function syncTestToSupabase(test) {
+  try {
+    const { error } = await _supabase.from('mock_tests').upsert({
+      test_id: test.id,
+      title: test.title,
+      subject: test.subject || '',
+      duration: test.duration,
+      marks_per_q: test.marksPerQ,
+      negative: test.negative || 0,
+      badge: test.badge || '',
+      status: test.status || 'active',
+      icon: test.icon || '📝',
+      questions: test.questions || [],
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'test_id' });
+    if (error) console.warn('Supabase test sync failed:', error.message);
+  } catch(e) { console.warn('Supabase error:', e); }
+}
+
+async function deleteTestFromSupabase(testId) {
+  try {
+    const { error } = await _supabase.from('mock_tests').delete().eq('test_id', testId);
+    if (error) console.warn('Supabase test delete failed:', error.message);
+  } catch(e) { console.warn('Supabase error:', e); }
+}
+
+async function loadSubmissions() {
+  const regBody = document.getElementById('registrations-tbody');
+  const resBody = document.getElementById('results-tbody');
+  regBody.innerHTML = '<tr><td colspan="5" style="padding:20px;text-align:center;color:var(--muted)">⏳ Loading...</td></tr>';
+  resBody.innerHTML = '<tr><td colspan="7" style="padding:20px;text-align:center;color:var(--muted)">⏳ Loading...</td></tr>';
+  try {
+    const { data: regs, error: regErr } = await _supabase
+      .from('student_registrations').select('*').order('created_at', { ascending: false }).limit(100);
+    if (regErr) throw regErr;
+    if (!regs || regs.length === 0) {
+      regBody.innerHTML = '<tr><td colspan="5" style="padding:20px;text-align:center;color:var(--muted)">No registrations yet.</td></tr>';
+    } else {
+      regBody.innerHTML = regs.map((r, i) => `
+        <tr style="border-bottom:1px solid #f0f2fa">
+          <td style="padding:10px 14px;color:var(--muted)">${i+1}</td>
+          <td style="padding:10px 14px;font-weight:600">${r.name}</td>
+          <td style="padding:10px 14px;color:var(--primary)">${r.email}</td>
+          <td style="padding:10px 14px;font-size:.8rem">${r.test_title||r.test_id||'—'}</td>
+          <td style="padding:10px 14px;color:var(--muted);font-size:.78rem">${new Date(r.created_at).toLocaleString('en-IN')}</td>
+        </tr>`).join('');
+    }
+  } catch(e) {
+    regBody.innerHTML = `<tr><td colspan="5" style="padding:20px;text-align:center;color:var(--accent)">❌ Error: ${e.message}</td></tr>`;
+  }
+  try {
+    const { data: results, error: resErr } = await _supabase
+      .from('test_results').select('*').order('created_at', { ascending: false }).limit(100);
+    if (resErr) throw resErr;
+    if (!results || results.length === 0) {
+      resBody.innerHTML = '<tr><td colspan="7" style="padding:20px;text-align:center;color:var(--muted)">No results yet.</td></tr>';
+    } else {
+      resBody.innerHTML = results.map((r, i) => {
+        const pctColor = r.percentage >= 70 ? 'var(--success)' : r.percentage >= 40 ? 'var(--secondary)' : 'var(--accent)';
+        return `
+        <tr style="border-bottom:1px solid #f0f2fa">
+          <td style="padding:10px 14px;color:var(--muted)">${i+1}</td>
+          <td style="padding:10px 14px;font-weight:600">${r.name}</td>
+          <td style="padding:10px 14px;color:var(--primary)">${r.email}</td>
+          <td style="padding:10px 14px;font-size:.8rem">${r.test_title||r.test_id||'—'}</td>
+          <td style="padding:10px 14px;font-weight:700;color:var(--primary)">${r.score||'—'}</td>
+          <td style="padding:10px 14px;font-weight:700;color:${pctColor}">${r.percentage!=null?r.percentage+'%':'—'}</td>
+          <td style="padding:10px 14px;color:var(--muted);font-size:.78rem">${new Date(r.created_at).toLocaleString('en-IN')}</td>
+        </tr>`}).join('');
+    }
+  } catch(e) {
+    resBody.innerHTML = `<tr><td colspan="7" style="padding:20px;text-align:center;color:var(--accent)">❌ Error: ${e.message}</td></tr>`;
+  }
+}
+
+// ============================================================
+//  STATE
+// ============================================================
+const ADMIN_PASSWORD_KEY = 'polycet_admin_pwd';
+const TESTS_KEY = 'polycet_tests';
+
+function getAdminPassword(){return localStorage.getItem(ADMIN_PASSWORD_KEY)||'admin123';}
+function setAdminPassword(p){localStorage.setItem(ADMIN_PASSWORD_KEY,p);}
+
+function getTests(){
+  try{return JSON.parse(localStorage.getItem(TESTS_KEY))||[];}
+  catch{return [];}
+}
+function saveTests(t){
+  localStorage.setItem(TESTS_KEY,JSON.stringify(t));
+  // Sync each test to Supabase (non-blocking)
+  t.forEach(test=>syncTestToSupabase(test));
+}
+
+// Default tests
+function ensureDefaultTests(){
+  let tests=getTests();
+  if(tests.length===0){
+    tests=[
+      {id:'t1',title:'POLYCET Mock Test 1',subject:'Math + Physics + Chemistry',duration:120,marksPerQ:1,negative:0,badge:'Free',status:'active',questions:[],icon:'📐'},
+      {id:'t2',title:'POLYCET Mock Test 2',subject:'Mathematics Focus',duration:90,marksPerQ:1,negative:0,badge:'Free',status:'active',questions:[],icon:'🔢'},
+      {id:'t3',title:'POLYCET Mock Test 3',subject:'Physics Special',duration:90,marksPerQ:1,negative:0.25,badge:'New',status:'active',questions:[],icon:'🔬'},
+      {id:'t4',title:'POLYCET Mock Test 4',subject:'Chemistry Focus',duration:90,marksPerQ:1,negative:0,badge:'New',status:'active',questions:[],icon:'⚗️'},
+      {id:'t5',title:'POLYCET Full Length Test',subject:'All Subjects - Full Exam',duration:150,marksPerQ:1,negative:0,badge:'Pro',status:'active',questions:[],icon:'🎯'},
+      {id:'t6',title:'Previous Year Paper 2023',subject:'Math + Physics + Chemistry',duration:120,marksPerQ:1,negative:0,badge:'PYQ',status:'active',questions:[],icon:'📚'},
+      {id:'t7',title:'Rapid Revision Test',subject:'Quick Practice',duration:45,marksPerQ:1,negative:0,badge:'Free',status:'active',questions:[],icon:'⚡'},
+      {id:'t8',title:'POLYCET Mock Test 5',subject:'Mixed Topics',duration:120,marksPerQ:1,negative:0,badge:'Free',status:'locked',questions:[],icon:'🧪'},
+    ];
+    saveTests(tests);
+  }
+}
+ensureDefaultTests();
+
+// App state
+let currentPage='home';
+let activeTestId=null;
+let studentInfo={};
+let testState={questions:[],answers:[],marked:[],currentQ:0,timerSeconds:0,timerInterval:null};
+let pendingJSONData=null;
+let pendingPDFData=null;
+let manualQCount=0;
+let isAdmin=false;
+
+// ============================================================
+//  PAGE ROUTING
+// ============================================================
+function showPage(page){
+  ['home-page','test-interface','results-page','admin-page','pwd-screen'].forEach(id=>{
+    const el=document.getElementById(id);
+    if(el) el.classList.add('hidden');
+  });
+  const target=document.getElementById(page+'-page')||document.getElementById(page);
+  if(target) target.classList.remove('hidden');
+  currentPage=page;
+  if(page==='home') renderCards();
+  if(page==='admin-page'){refreshAdminTestLists();}
+}
+
+// ============================================================
+//  CARDS
+// ============================================================
+function renderCards(){
+  const tests=getTests().filter(t=>t.status==='active');
+  const grid=document.getElementById('cards-grid');
+  grid.innerHTML='';
+  tests.forEach(t=>{
+    const qCount=t.questions.length;
+    const card=document.createElement('div');
+    card.className='test-card';
+    card.innerHTML=`
+      <div class="card-top">
+        <div class="card-badge ${t.badge==='Free'?'free':t.badge==='New'?'new':''}">${t.badge||'Test'}</div>
+        <div class="card-icon">${t.icon||'📝'}</div>
+        <div class="card-title">${t.title}</div>
+        <div class="card-sub">${t.subject||''}</div>
+      </div>
+      <div class="card-meta">
+        <div class="meta-item"><div class="meta-val">${qCount||'—'}</div><div class="meta-label">Questions</div></div>
+        <div class="meta-item"><div class="meta-val">${t.duration}m</div><div class="meta-label">Duration</div></div>
+        <div class="meta-item"><div class="meta-val">${t.marksPerQ}</div><div class="meta-label">Marks/Q</div></div>
+      </div>
+      <div class="card-footer">
+        <span class="card-status ${qCount===0?'locked':''}">${qCount>0?'✅ Ready':'⚠️ No Questions'}</span>
+        <button class="card-btn" onclick="openTest('${t.id}')" ${qCount===0?'disabled':''}>Start Test</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+  if(tests.length===0){
+    grid.innerHTML='<p style="color:var(--muted);font-size:.95rem;grid-column:1/-1">No active tests available. Ask the admin to publish tests.</p>';
+  }
+}
+
+// ============================================================
+//  OPEN TEST / STUDENT INFO
+// ============================================================
+function openTest(testId){
+  activeTestId=testId;
+  document.getElementById('student-modal').classList.remove('hidden');
+}
+function closeModal(id){document.getElementById(id).classList.add('hidden');}
+
+function startTest(){
+  const name=document.getElementById('stu-name').value.trim();
+  const email=document.getElementById('stu-email').value.trim();
+  if(!name){toast('Please enter your name','error');return;}
+  if(!email){toast('Please enter your email ID','error');return;}
+  const emailRegex=/^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(!emailRegex.test(email)){toast('Please enter a valid email address','error');return;}
+  studentInfo={
+    name,
+    email,
+    htno:document.getElementById('stu-htno').value.trim(),
+    district:document.getElementById('stu-district').value
+  };
+  closeModal('student-modal');
+  const tests=getTests();
+  const test=tests.find(t=>t.id===activeTestId);
+  if(!test||!test.questions.length){toast('No questions in this test','error');return;}
+  // Save registration to Supabase (non-blocking)
+  saveStudentToSupabase(name, email, test.id, test.title);
+  initTest(test);
+}
+
+// ============================================================
+//  TEST ENGINE
+// ============================================================
+function initTest(test){
+  testState={
+    test,
+    questions:[...test.questions],
+    answers:new Array(test.questions.length).fill(null),
+    marked:new Array(test.questions.length).fill(false),
+    currentQ:0,
+    timerSeconds:test.duration*60,
+    timerInterval:null
+  };
+  document.getElementById('active-test-title').textContent=test.title;
+  document.getElementById('active-student-name').textContent=`Student: ${studentInfo.name}`;
+  buildPalette();
+  renderQuestion();
+  startTimer();
+  showPage('test-interface');
+}
+
+function buildPalette(){
+  const grid=document.getElementById('palette-grid');
+  grid.innerHTML='';
+  testState.questions.forEach((_,i)=>{
+    const b=document.createElement('button');
+    b.className='p-btn';
+    b.id=`pb-${i}`;
+    b.textContent=i+1;
+    b.onclick=()=>jumpToQ(i);
+    grid.appendChild(b);
+  });
+  updatePalette();
+}
+
+function updatePalette(){
+  testState.questions.forEach((_,i)=>{
+    const b=document.getElementById(`pb-${i}`);
+    if(!b)return;
+    b.className='p-btn';
+    if(i===testState.currentQ) b.classList.add('current');
+    else if(testState.marked[i]) b.classList.add('marked');
+    else if(testState.answers[i]!==null) b.classList.add('answered');
+  });
+  const answered=testState.answers.filter(a=>a!==null).length;
+  const marked=testState.marked.filter(Boolean).length;
+  document.getElementById('palette-summary').textContent=`${answered}/${testState.questions.length} answered · ${marked} marked`;
+}
+
+function renderQuestion(){
+  const q=testState.questions[testState.currentQ];
+  const i=testState.currentQ;
+  const n=testState.questions.length;
+  document.getElementById('q-progress').textContent=`Question ${i+1} of ${n}`;
+  document.getElementById('q-number').textContent=`Q${i+1}.`;
+  document.getElementById('q-text').textContent=q.q;
+  const ol=document.getElementById('options-list');
+  ol.innerHTML='';
+  const labels=['A','B','C','D','E'];
+  (q.opts||[]).forEach((opt,oi)=>{
+    const div=document.createElement('div');
+    div.className='option'+(testState.answers[i]===oi?' selected':'');
+    div.innerHTML=`<div class="opt-label">${labels[oi]}</div><div>${opt}</div>`;
+    div.onclick=()=>selectAnswer(oi);
+    ol.appendChild(div);
+  });
+  updatePalette();
+}
+
+function selectAnswer(oi){
+  testState.answers[testState.currentQ]=oi;
+  renderQuestion();
+}
+function clearAnswer(){testState.answers[testState.currentQ]=null;renderQuestion();}
+function nextQ(){if(testState.currentQ<testState.questions.length-1){testState.currentQ++;renderQuestion();}}
+function prevQ(){if(testState.currentQ>0){testState.currentQ--;renderQuestion();}}
+function jumpToQ(i){testState.currentQ=i;renderQuestion();}
+function toggleMark(){testState.marked[testState.currentQ]=!testState.marked[testState.currentQ];updatePalette();toast(testState.marked[testState.currentQ]?'Question marked for review':'Mark removed');}
+
+function startTimer(){
+  updateTimerDisplay();
+  testState.timerInterval=setInterval(()=>{
+    testState.timerSeconds--;
+    updateTimerDisplay();
+    if(testState.timerSeconds<=0){clearInterval(testState.timerInterval);submitTest();}
+  },1000);
+}
+function updateTimerDisplay(){
+  const s=testState.timerSeconds;
+  const m=Math.floor(s/60),ss=s%60;
+  const el=document.getElementById('timer-display');
+  el.textContent=`${String(m).padStart(2,'0')}:${String(ss).padStart(2,'0')}`;
+  el.classList.toggle('urgent',s<=300);
+}
+
+function confirmSubmit(){
+  const unanswered=testState.answers.filter(a=>a===null).length;
+  document.getElementById('submit-modal-text').textContent=`You have answered ${testState.questions.length-unanswered}/${testState.questions.length} questions. ${unanswered>0?`${unanswered} question(s) will be marked as skipped. `:''}This cannot be undone.`;
+  document.getElementById('submit-modal').classList.remove('hidden');
+}
+
+function submitTest(){
+  clearInterval(testState.timerInterval);
+  closeModal('submit-modal');
+  showResults();
+}
+
+// ============================================================
+//  RESULTS
+// ============================================================
+function showResults(){
+  const {questions,answers,test}=testState;
+  let correct=0,wrong=0,skipped=0,marks=0;
+  questions.forEach((q,i)=>{
+    if(answers[i]===null){skipped++;}
+    else if(answers[i]===q.ans){correct++;marks+=test.marksPerQ;}
+    else{wrong++;marks-=test.negative||0;}
+  });
+  const total=questions.length*test.marksPerQ;
+  const pct=total>0?Math.round((marks/total)*100):0;
+  const accuracy=correct+wrong>0?Math.round((correct/(correct+wrong))*100):0;
+  const scoreText=`${Math.max(0,Math.round(marks))}/${total}`;
+  document.getElementById('result-student-info').textContent=`${studentInfo.name} | ${studentInfo.email} ${studentInfo.htno?'| '+studentInfo.htno:''} ${studentInfo.district?'| '+studentInfo.district:''}`;
+  document.getElementById('result-test-title').textContent=test.title;
+  document.getElementById('result-percent').textContent=`${pct}%`;
+  document.getElementById('result-marks').textContent=`Score: ${Math.max(0,marks).toFixed(2)} / ${total}`;
+  document.getElementById('r-correct').textContent=correct;
+  document.getElementById('r-wrong').textContent=wrong;
+  document.getElementById('r-skipped').textContent=skipped;
+  document.getElementById('r-accuracy').textContent=`${accuracy}%`;
+  // Save result to Supabase (non-blocking)
+  saveResultToSupabase(
+    studentInfo.name, studentInfo.email,
+    test.id, test.title,
+    scoreText, correct, wrong, skipped, pct
+  );
+  renderReview('all');
+  showPage('results-page');
+}
+
+function renderReview(filter){
+  const {questions,answers}=testState;
+  const labels=['A','B','C','D','E'];
+  const list=document.getElementById('review-list');
+  list.innerHTML='';
+  questions.forEach((q,i)=>{
+    const userAns=answers[i];
+    const isCorrect=userAns===q.ans;
+    const isSkipped=userAns===null;
+    let type=isSkipped?'skipped':isCorrect?'correct':'wrong';
+    if(filter!=='all'&&filter!==type)return;
+    const div=document.createElement('div');
+    div.className=`review-item ${type}`;
+    div.innerHTML=`
+      <div class="review-qnum">Q${i+1} · ${q.subject||'General'} · ${type==='correct'?'✅ Correct':type==='wrong'?'❌ Wrong':'⏭️ Skipped'}</div>
+      <div class="review-qtext">${q.q}</div>
+      <div class="review-answers">
+        ${userAns!==null?`<div class="ans-box ${isCorrect?'correct':'wrong'}">Your answer: (${labels[userAns]}) ${q.opts[userAns]}</div>`:'<div class="ans-box neutral">Not attempted</div>'}
+        ${!isCorrect?`<div class="ans-box correct">Correct answer: (${labels[q.ans]}) ${q.opts[q.ans]}</div>`:''}
+      </div>`;
+    list.appendChild(div);
+  });
+  if(list.innerHTML==='') list.innerHTML='<p style="color:var(--muted);text-align:center;padding:20px">No questions match this filter.</p>';
+}
+
+function filterReview(type,btn){
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active');
+  renderReview(type);
+}
+
+// ============================================================
+//  ADMIN
+// ============================================================
+function showAdminLogin(){
+  document.getElementById('pwd-screen').classList.remove('hidden');
+  document.getElementById('pwd-input').value='';
+  document.getElementById('pwd-error').style.display='none';
+  setTimeout(()=>document.getElementById('pwd-input').focus(),100);
+}
+function hideAdminLogin(){document.getElementById('pwd-screen').classList.add('hidden');}
+
+function checkPassword(){
+  const v=document.getElementById('pwd-input').value;
+  if(v===getAdminPassword()){
+    hideAdminLogin();
+    isAdmin=true;
+    showPage('admin-page');
+    refreshAdminTestLists();
+  } else {
+    document.getElementById('pwd-error').style.display='block';
+    document.getElementById('pwd-input').value='';
+    document.getElementById('pwd-input').focus();
+  }
+}
+
+function logoutAdmin(){isAdmin=false;showPage('home');}
+
+function switchAdminTab(name,btn){
+  document.querySelectorAll('.admin-tab-content').forEach(el=>el.classList.add('hidden'));
+  document.querySelectorAll('.admin-tab').forEach(el=>el.classList.remove('active'));
+  document.getElementById('atab-'+name).classList.remove('hidden');
+  btn.classList.add('active');
+  if(name==='submissions') loadSubmissions();
+}
+
+function refreshAdminTestLists(){
+  const tests=getTests();
+  renderAdminTestList(tests);
+  ['upload-test-select','manual-test-select','json-text-select','pdf-test-select','settings-test-select'].forEach(id=>{
+    const sel=document.getElementById(id);
+    if(!sel)return;
+    sel.innerHTML='<option value="">-- Select Test --</option>'+tests.map(t=>`<option value="${t.id}">${t.title}</option>`).join('');
+  });
+}
+
+function renderAdminTestList(tests){
+  const list=document.getElementById('admin-tests-list');
+  list.innerHTML='';
+  tests.forEach(t=>{
+    const div=document.createElement('div');
+    div.className='test-admin-item';
+    div.innerHTML=`
+      <div style="font-size:1.4rem">${t.icon||'📝'}</div>
+      <div class="tai-info">
+        <div class="tai-title">${t.title}</div>
+        <div class="tai-meta">${t.questions.length} questions · ${t.duration}min · Status: <span style="color:${t.status==='active'?'var(--success)':'var(--muted)'}">${t.status}</span></div>
+      </div>
+      <div class="tai-actions">
+        <button class="btn btn-sm btn-outline" style="color:var(--primary);border-color:var(--primary)" onclick="quickEditTest('${t.id}')">Edit</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteTestById('${t.id}')">Delete</button>
+      </div>`;
+    list.appendChild(div);
+  });
+  if(!tests.length) list.innerHTML='<p style="color:var(--muted);font-size:.9rem">No tests yet. Create your first test below.</p>';
+}
+
+function createTest(){
+  const title=document.getElementById('new-test-title').value.trim();
+  if(!title){toast('Enter a test title','error');return;}
+  const tests=getTests();
+  const t={
+    id:'t'+Date.now(),
+    title,
+    subject:document.getElementById('new-test-subject').value.trim(),
+    duration:parseInt(document.getElementById('new-test-duration').value)||120,
+    marksPerQ:parseFloat(document.getElementById('new-test-marks').value)||1,
+    negative:parseFloat(document.getElementById('new-test-negative').value)||0,
+    badge:document.getElementById('new-test-badge').value.trim()||'New',
+    status:'active',
+    questions:[],
+    icon:'📝'
+  };
+  tests.push(t);
+  saveTests(tests);
+  refreshAdminTestLists();
+  document.getElementById('new-test-title').value='';
+  toast('Test created successfully!','success');
+}
+
+function quickEditTest(id){
+  switchAdminTab('settings',document.querySelectorAll('.admin-tab')[5]);
+  document.getElementById('settings-test-select').value=id;
+  loadTestSettings();
+}
+
+function deleteTestById(id){
+  if(!confirm('Delete this test? This cannot be undone.'))return;
+  let tests=getTests();
+  tests=tests.filter(t=>t.id!==id);
+  saveTests(tests);
+  deleteTestFromSupabase(id);
+  refreshAdminTestLists();
+  toast('Test deleted');
+}
+
+// ============================================================
+//  UPLOAD JSON FILE
+// ============================================================
+function handleJSONFileUpload(input){
+  const file=input.files[0];
+  if(!file)return;
+  const reader=new FileReader();
+  reader.onload=e=>{
+    try{
+      const data=JSON.parse(e.target.result);
+      if(!Array.isArray(data))throw new Error('Must be a JSON array');
+      pendingJSONData=data;
+      document.getElementById('upload-preview').classList.remove('hidden');
+      document.getElementById('upload-preview-text').textContent=`${data.length} questions loaded from "${file.name}"`;
+      toast(`${data.length} questions ready to apply`,'success');
+    }catch(err){toast('Invalid JSON: '+err.message,'error');}
+  };
+  reader.readAsText(file);
+}
+
+function applyJSONUpload(){
+  const selId=document.getElementById('upload-test-select').value;
+  if(!selId){toast('Select a test first','error');return;}
+  if(!pendingJSONData){toast('No data to apply','error');return;}
+  applyQuestionsToTest(selId,pendingJSONData);
+  pendingJSONData=null;
+  document.getElementById('upload-preview').classList.add('hidden');
+}
+
+function applyQuestionsToTest(testId,questions){
+  const tests=getTests();
+  const t=tests.find(x=>x.id===testId);
+  if(!t){toast('Test not found','error');return;}
+  const processed=questions.map(q=>({
+    q:q.q||q.question||'',
+    opts:q.opts||q.options||[],
+    ans:typeof q.ans!=='undefined'?q.ans:(typeof q.answer!=='undefined'?q.answer:0),
+    subject:q.subject||''
+  })).filter(q=>q.q&&q.opts.length>=2);
+  t.questions=[...t.questions,...processed];
+  saveTests(tests);
+  refreshAdminTestLists();
+  toast(`${processed.length} questions added to "${t.title}"!`,'success');
+}
+
+// ============================================================
+//  MANUAL ENTRY
+// ============================================================
+function addManualQ(){
+  manualQCount++;
+  const id=`mq-${manualQCount}`;
+  const div=document.createElement('div');
+  div.id=id;
+  div.className='qa-row';
+  div.style.display='block';
+  div.innerHTML=`
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+      <span style="font-weight:700;color:var(--primary);font-size:.88rem">Question ${manualQCount}</span>
+      <button class="btn btn-sm btn-danger" onclick="document.getElementById('${id}').remove()">Remove</button>
+    </div>
+    <div class="form-group"><label>Question Text</label><textarea rows="2" placeholder="Enter question..." id="${id}-q"></textarea></div>
+    <div class="q-options-grid">
+      <div><label style="font-size:.78rem;font-weight:600;display:block;margin-bottom:4px">Option A</label><input type="text" placeholder="Option A" id="${id}-o0"/></div>
+      <div><label style="font-size:.78rem;font-weight:600;display:block;margin-bottom:4px">Option B</label><input type="text" placeholder="Option B" id="${id}-o1"/></div>
+      <div><label style="font-size:.78rem;font-weight:600;display:block;margin-bottom:4px">Option C</label><input type="text" placeholder="Option C" id="${id}-o2"/></div>
+      <div><label style="font-size:.78rem;font-weight:600;display:block;margin-bottom:4px">Option D</label><input type="text" placeholder="Option D" id="${id}-o3"/></div>
+    </div>
+    <div style="display:flex;gap:12px;margin-top:8px;align-items:center">
+      <div><label style="font-size:.78rem;font-weight:600;display:block;margin-bottom:4px">Correct Answer</label>
+        <select class="answer-select" id="${id}-ans">
+          <option value="0">A</option><option value="1">B</option><option value="2">C</option><option value="3">D</option>
+        </select></div>
+      <div><label style="font-size:.78rem;font-weight:600;display:block;margin-bottom:4px">Subject</label>
+        <input type="text" placeholder="e.g. Physics" id="${id}-sub" style="padding:8px 12px;border:1px solid #e2e8f5;border-radius:8px;font-family:'Nunito',sans-serif;font-size:.85rem"/></div>
+    </div>`;
+  document.getElementById('manual-qa-list').appendChild(div);
+}
+
+function saveManualQuestions(){
+  const selId=document.getElementById('manual-test-select').value;
+  if(!selId){toast('Select a test first','error');return;}
+  const rows=document.querySelectorAll('[id^="mq-"]');
+  const questions=[];
+  let valid=true;
+  rows.forEach(row=>{
+    const id=row.id;
+    const q=document.getElementById(id+'-q')?.value.trim();
+    const opts=[0,1,2,3].map(i=>document.getElementById(id+'-o'+i)?.value.trim());
+    const ans=parseInt(document.getElementById(id+'-ans')?.value)||0;
+    const sub=document.getElementById(id+'-sub')?.value.trim();
+    if(!q){valid=false;return;}
+    if(opts.filter(Boolean).length<2){valid=false;return;}
+    questions.push({q,opts:opts.filter(Boolean),ans,subject:sub||''});
+  });
+  if(!valid){toast('Fill in all question texts and at least 2 options','error');return;}
+  if(!questions.length){toast('Add at least one question','error');return;}
+  applyQuestionsToTest(selId,questions);
+  document.getElementById('manual-qa-list').innerHTML='';
+  manualQCount=0;
+}
+
+// ============================================================
+//  JSON TEXT IMPORT
+// ============================================================
+function validateJSON(){
+  const raw=document.getElementById('json-text-input').value.trim();
+  const res=document.getElementById('json-validation-result');
+  try{
+    const data=JSON.parse(raw);
+    if(!Array.isArray(data))throw new Error('Must be a JSON array');
+    res.innerHTML=`<span style="color:var(--success)">✅ Valid JSON — ${data.length} questions found</span>`;
+    return data;
+  }catch(e){
+    res.innerHTML=`<span style="color:var(--accent)">❌ Invalid JSON: ${e.message}</span>`;
+    return null;
+  }
+}
+
+function importJSONText(){
+  const data=validateJSON();
+  if(!data)return;
+  const selId=document.getElementById('json-text-select').value;
+  if(!selId){toast('Select a test first','error');return;}
+  applyQuestionsToTest(selId,data);
+  document.getElementById('json-text-input').value='';
+  document.getElementById('json-validation-result').innerHTML='';
+}
+
+// ============================================================
+//  PDF IMPORT
+// ============================================================
+function handleFileDrop(event,type){
+  event.preventDefault();
+  event.currentTarget.style.borderColor='';
+  const file=event.dataTransfer.files[0];
+  if(!file)return;
+  if(type==='json') processJSONFile(file);
+  else processPDFFile(file);
+}
+
+function handlePDFUpload(input){
+  const file=input.files[0];
+  if(!file)return;
+  processPDFFile(file);
+}
+
+function processPDFFile(file){
+  const statusEl=document.getElementById('pdf-status');
+  statusEl.innerHTML='<span style="color:var(--primary)">⏳ Extracting text from PDF...</span>';
+  const reader=new FileReader();
+  reader.onload=async e=>{
+    try{
+      pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+      const typedArray=new Uint8Array(e.target.result);
+      const pdf=await pdfjsLib.getDocument(typedArray).promise;
+      let fullText='';
+      for(let p=1;p<=pdf.numPages;p++){
+        const page=await pdf.getPage(p);
+        const content=await page.getTextContent();
+        fullText+=content.items.map(i=>i.str).join(' ')+'\n';
+      }
+      const parsed=parsePDFText(fullText);
+      statusEl.innerHTML=`<span style="color:var(--success)">✅ Extracted ${parsed.length} questions from PDF</span>`;
+      showPDFPreview(parsed);
+    }catch(err){
+      statusEl.innerHTML=`<span style="color:var(--accent)">❌ Error: ${err.message}</span>`;
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+function parsePDFText(text){
+  const questions=[];
+  // Try to parse numbered MCQ format
+  const blocks=text.split(/(?=\d+\s*[\.\)]\s+)/);
+  blocks.forEach(block=>{
+    const qMatch=block.match(/^\d+\s*[\.\)]\s+(.+?)(?=\(A\)|\(a\)|A\)|\n[Aa][\.\)])/s);
+    if(!qMatch)return;
+    const qText=qMatch[1].replace(/\s+/g,' ').trim();
+    const opts=[];
+    const optRegex=/[\(\[]?[A-Da-d][\)\]\.]\s*([^(A-Da-d\n]+)/g;
+    let m;
+    while((m=optRegex.exec(block))!==null&&opts.length<4){opts.push(m[1].trim());}
+    const ansMatch=block.match(/[Aa]nswer\s*:?\s*\(?([A-Da-d])\)?/);
+    let ans=0;
+    if(ansMatch){ans='ABCD'.indexOf(ansMatch[1].toUpperCase());}
+    if(qText&&opts.length>=2){questions.push({q:qText,opts,ans:Math.max(0,ans),subject:''});}
+  });
+  return questions;
+}
+
+function showPDFPreview(parsed){
+  pendingPDFData=parsed;
+  const preview=document.getElementById('pdf-preview');
+  const list=document.getElementById('pdf-preview-list');
+  preview.classList.remove('hidden');
+  list.innerHTML='';
+  parsed.slice(0,5).forEach((q,i)=>{
+    const div=document.createElement('div');
+    div.style.cssText='padding:12px;background:#f8f9ff;border-radius:10px;border:1px solid #e2e8f5;font-size:.83rem';
+    div.innerHTML=`<strong>Q${i+1}:</strong> ${q.q}<br/><span style="color:var(--success)">Ans: ${['A','B','C','D'][q.ans]} · ${q.opts[q.ans]||''}</span>`;
+    list.appendChild(div);
+  });
+  if(parsed.length>5){
+    const more=document.createElement('p');
+    more.style.cssText='text-align:center;color:var(--muted);font-size:.82rem;padding:8px';
+    more.textContent=`+${parsed.length-5} more questions...`;
+    list.appendChild(more);
+  }
+}
+
+function applyPDFQuestions(){
+  const selId=document.getElementById('pdf-test-select').value;
+  if(!selId){toast('Select a test first','error');return;}
+  if(!pendingPDFData?.length){toast('No questions to apply','error');return;}
+  applyQuestionsToTest(selId,pendingPDFData);
+  document.getElementById('pdf-preview').classList.add('hidden');
+  pendingPDFData=null;
+}
+
+// ============================================================
+//  SETTINGS
+// ============================================================
+function loadTestSettings(){
+  const selId=document.getElementById('settings-test-select').value;
+  const form=document.getElementById('settings-form');
+  if(!selId){form.classList.add('hidden');return;}
+  const test=getTests().find(t=>t.id===selId);
+  if(!test){form.classList.add('hidden');return;}
+  form.classList.remove('hidden');
+  document.getElementById('st-title').value=test.title;
+  document.getElementById('st-subject').value=test.subject||'';
+  document.getElementById('st-duration').value=test.duration;
+  document.getElementById('st-marks').value=test.marksPerQ;
+  document.getElementById('st-negative').value=test.negative;
+  document.getElementById('st-badge').value=test.badge||'';
+  document.getElementById('st-status').value=test.status||'active';
+}
+
+function saveTestSettings(){
+  const selId=document.getElementById('settings-test-select').value;
+  if(!selId){toast('Select a test first','error');return;}
+  const tests=getTests();
+  const t=tests.find(x=>x.id===selId);
+  if(!t)return;
+  t.title=document.getElementById('st-title').value.trim()||t.title;
+  t.subject=document.getElementById('st-subject').value.trim();
+  t.duration=parseInt(document.getElementById('st-duration').value)||120;
+  t.marksPerQ=parseFloat(document.getElementById('st-marks').value)||1;
+  t.negative=parseFloat(document.getElementById('st-negative').value)||0;
+  t.badge=document.getElementById('st-badge').value.trim();
+  t.status=document.getElementById('st-status').value;
+  saveTests(tests);
+  refreshAdminTestLists();
+  toast('Settings saved!','success');
+}
+
+function deleteTest(){
+  const selId=document.getElementById('settings-test-select').value;
+  if(!selId)return;
+  deleteTestById(selId);
+  document.getElementById('settings-form').classList.add('hidden');
+}
+
+function changePassword(){
+  const curr=document.getElementById('pwd-current').value;
+  const newp=document.getElementById('pwd-new').value;
+  if(curr!==getAdminPassword()){toast('Current password incorrect','error');return;}
+  if(newp.length<4){toast('New password must be at least 4 characters','error');return;}
+  setAdminPassword(newp);
+  document.getElementById('pwd-current').value='';
+  document.getElementById('pwd-new').value='';
+  toast('Password updated successfully!','success');
+}
+
+// ============================================================
+//  UTILS
+// ============================================================
+function toast(msg,type=''){
+  const t=document.createElement('div');
+  t.className=`toast ${type}`;
+  t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(()=>t.remove(),3000);
+}
+
+// ============================================================
+//  INIT
+// ============================================================
+renderCards();
+</script>
+</body>
+</html>
